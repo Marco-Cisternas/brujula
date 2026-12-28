@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brújula · La última señal</title>
+<link rel="stylesheet" href="style.css">
+<header><b>✥ &nbsp; BRÚJULA</b><small>PRUEBA DE JUEGO　/　01</small></header>
+<main><section aria-label="Carta náutica"><svg viewBox="0 0 660 550" role="img" aria-label="Archipiélago con un faro y cinco destinos">
+<defs>
+<pattern id="grid" width="55" height="55" patternUnits="userSpaceOnUse"><path d="M55 0H0V55" fill="none" stroke="#bdecd8" opacity=".1"/></pattern>
+<g id="isle"><path d="M-73 0l23-32 25-3 14-17 43 15 11 19 29 11-7 28-36 6-18 17-34-4-29-16-17 1Z" fill="#edc586" stroke="#489798" stroke-width="9"/><path d="M-58 0l17-26 28-2 8-13 28 11 16 20 22 7-8 15-30 6-14 16-32-6Z" fill="#77a77a"/></g>
+<g id="pine" fill="#194b46"><path d="M0-35l-13 25h6L-16 4h32L7-10h6Z"/><path d="M0-35L-13-10h6L-16 4H0Z" fill="#38725a"/></g>
+<g id="hut"><path d="M-14-22h28V1h-28Z" fill="#f7dc9b"/><path d="M-21-20L0-40l21 20" fill="#bc513a"/><path d="M-4 0v-13h8V0" fill="#543939"/></g>
+</defs>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g fill="none" stroke="#b3e1cd" opacity=".15"><circle cx="330" cy="265" r="208"/><circle cx="330" cy="265" r="184"/><path d="M0 0L660 550M0 550L660 0"/></g>
+<g transform="translate(58 59)" fill="#ffdf9e"><text y="-24">N</text><path d="M0-20L8 0 0-4-8 0ZM0 18L-6 1 0 5 6 1Z"/></g>
+<g id="routes"></g>
+<g transform="translate(330 265)"><use href="#isle"/><path id="beam" d="M0-58L250-164V-75Z" fill="#ffde83" opacity="0"/><path d="M-18 10l9-68h18l9 68Z" fill="#fff0c6"/><path d="M-13-28h26l2 15h-30ZM-17-58L0-77l17 19Z" fill="#d8593f"/><path d="M-8-55h16v12H-8Z" fill="#ffbf34"/><use href="#pine" x="-34" y="10"/></g>
+<g id="islands"></g>
+</svg><div class="caption">CANAL DEL SUR　 ·　 CARTA 01</div></section>
+<article id="panel" aria-live="polite"></article></main>
+<footer>Prototipo familiar · Sin reloj ni notas <button id="clear">Borrar partida local</button></footer>
+<script src="game.js"></script><script src="app.js"></script></html>
