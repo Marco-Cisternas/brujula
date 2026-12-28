@@ -22,10 +22,10 @@ function button(label,fn,style='primary',detail=''){
  if(detail){const span=document.createElement('span');span.textContent=detail;el.append(span)}
  el.onclick=fn;panel.append(el);return el
 }
-function reset(){path=[];selected=null;ending=null;note='';try{localStorage.removeItem(slot)}catch{}home()}
-document.querySelector('#clear').onclick=()=>{if(confirm('¿Borrar la ruta de este navegador y empezar de nuevo?'))reset()}
+function reset(){delivery=null;path=[];selected=null;ending=null;note='';try{localStorage.removeItem(slot)}catch{}home()}
+document.querySelector('#clear').onclick=()=>{if(confirm('¿Descartar la ruta y volver al puerto?'))reset()}
 function home(){
- screen('MISIÓN 01　 /　 5 MIN APROX.','<h1>La última<br>señal</h1><p>Se acerca la niebla y el faro se apagó. Tienes tres viajes para ayudar a cinco barcos a volver al puerto.</p><p>Visita tres islas y combina sus recursos. Puedes probar otra ruta cuantas veces quieras.</p><p>La ruta se guarda en este navegador si está disponible. Al final podrás compartir tu ruta y tu opinión con tu papá para mejorar el juego y conversar sobre tus intereses. Es opcional.</p>')
+ screen('MISIÓN 01','<h1>La última<br>señal</h1><p>El faro se apagó. Cinco barcos buscan la entrada al puerto y la niebla se acerca.</p><p>Visita tres islas y combina sus recursos para guiar a la flota.</p>')
  button(path.length?'Continuar partida →':'Zarpar →',turn)
 }
 function choose(i){selected=i;turn()}
@@ -49,35 +49,48 @@ function decide(){
  for(const plan of available(path))button(plan[2],()=>{ending=plan;finish()},'choice',places[plan[0]][4]+' + '+places[plan[1]][4])
  button('Cambiar último viaje',()=>{path.pop();save();turn()},'')
 }
+const invite=new URLSearchParams(location.hash.slice(1)).get('i')
+const invited=/^[a-f0-9]{32}$/.test(invite||'')
+let session,delivery
 function finish(){
- screen('MISIÓN CUMPLIDA　 /　 5 DE 5 A SALVO','<h2>'+ending[2]+'</h2><p>'+ending[3]+'</p><strong>'+route()+'</strong><p>Tu opinión ayuda a mejorar el juego. ¿Qué parte repetirías y qué cambiarías?</p><label>Comentario opcional · Evita datos personales<textarea rows="3" maxlength="500"></textarea></label>')
- const input=panel.querySelector('textarea');input.value=note;input.oninput=()=>note=input.value
- if(url&&key)button('Revisar antes de compartir',review)
- else panel.insertAdjacentHTML('beforeend','<p>Beta local · No se envían datos.</p>')
- button('Jugar otra vez',reset,'choice')
- button('Terminar sin compartir',()=>{reset();screen('FIN DE LA PRUEBA','<h2>¡Gracias por jugar!</h2><p>No se envió nada. Puedes cerrar esta pestaña.</p>');button('Volver al inicio',home)},'choice')
-}
-function review(){
- screen('ENVÍO OPCIONAL','<h2>Tu bitácora</h2><p>'+route()+' · '+ending[2]+'</p><blockquote></blockquote><p>Tu papá podrá ver esta ruta, la maniobra y tu comentario en Supabase. Si quieres compartirla, pídele a tu papá que ingrese aquí con la cuenta de prueba de Brújula.</p><form><label>Correo<input required type="email" autocomplete="username"></label><label>Contraseña<input required type="password" autocomplete="off"></label><button class="primary">Compartir con mi papá</button><output></output></form>')
- panel.querySelector('blockquote').textContent=note||'Sin comentario'
- const back=button('Volver sin enviar',finish,'choice')
- const form=panel.querySelector('form')
- form.onsubmit=async e=>{
- e.preventDefault()
- const [email,password,send,status]=form.elements
- send.disabled=back.disabled=document.querySelector('#clear').disabled=true
- status.textContent='Conectando…'
- try{
- const headers={'Content-Type':'application/json',apikey:key}
- const auth=await fetch(url+'/auth/v1/token?grant_type=password',{method:'POST',headers,body:JSON.stringify({email:email.value,password:password.value}),signal:AbortSignal.timeout(12000)})
- password.value=''
- if(!auth.ok){status.textContent='No pudimos iniciar sesión. Usa la cuenta de prueba de Brújula.';return}
- const {access_token}=await auth.json();status.textContent='Enviando bitácora…'
- const res=await fetch(url+'/rest/v1/expediciones',{method:'POST',headers:{...headers,Authorization:'Bearer '+access_token},body:JSON.stringify({ruta:path,maniobra:ending[2],comentario:note}),signal:AbortSignal.timeout(12000)})
- if(!res.ok)throw Error()
- reset();screen('BITÁCORA ENVIADA','<h2>¡Gracias por probar el juego!</h2>');button('Volver a jugar',home)
- }catch{status.textContent='No se confirmó el envío. Revisa tu conexión y tu cuenta.'}
- finally{send.disabled=back.disabled=document.querySelector('#clear').disabled=false}
+ screen('MISIÓN CUMPLIDA　 /　 5 DE 5 A SALVO','<h2>'+ending[2]+'</h2><p>'+ending[3]+'</p><strong>'+route()+'</strong>')
+ if(invited){
+  panel.insertAdjacentHTML('beforeend','<label><br>¿Qué cambiarías del juego? (opcional)<textarea maxlength="500" rows="3"></textarea></label><p>Si envías la bitácora, tu papá verá la ruta, la maniobra y tu comentario para conversar contigo sobre lo que te interesó.</p><output role="status"></output>')
+  const input=panel.querySelector('textarea')
+  input.value=note
+  input.oninput=()=>{note=input.value}
+  button('Enviar bitácora',send)
  }
+ button('Jugar otra vez',reset,'choice')
+ button(invited?'Salir sin enviar':'Volver al puerto',reset,'choice')
+}
+async function post(endpoint,data,token){
+ const headers={apikey:key,'Content-Type':'application/json'}
+ if(token)headers.Authorization='Bearer '+token
+ return fetch(url+endpoint,{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(15000),referrerPolicy:'no-referrer'})
+}
+async function send(){
+ const status=panel.querySelector('output')
+ const controls=document.querySelectorAll('button,textarea')
+ controls.forEach(c=>c.disabled=true)
+ status.textContent='Enviando…'
+ try{
+  if(!session||Date.now()>session.expires_at*1000-30000){
+   const auth=await post('/auth/v1/signup',{data:{}})
+   if(!auth.ok){status.textContent=auth.status===429?'Espera unos minutos antes de reenviar.':'No se pudo conectar. Intenta de nuevo.';return}
+   session=await auth.json()
+   if(!session.access_token||!session.user?.is_anonymous){session=null;throw Error()}
+  }
+  const play=JSON.stringify([path,ending[2],note])
+  if(delivery?.play!==play)delivery={play,id:crypto.randomUUID()}
+  const result=await post('/rest/v1/rpc/enviar_bitacora',{p_clave:invite,p_id:delivery.id,p_ruta:path,p_plan:ending[2],p_nota:note},session.access_token)
+  if(result.status===401)session=null
+  if(!result.ok)throw Error()
+  if(await result.json()!==true){status.textContent='Invitación no válida o vencida. Pide un enlace nuevo.';return}
+  reset()
+  screen('BITÁCORA ENVIADA','<h2>¡Gracias, capitán!</h2><p>La flota está en puerto.</p>')
+  button('Jugar otra vez',home)
+ }catch{status.textContent='No se confirmó el envío. Puedes volver a intentarlo.'}
+ finally{controls.forEach(c=>c.disabled=false)}
 }
 home()

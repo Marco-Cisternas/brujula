@@ -1,13 +1,14 @@
-# Brújula · La última señal
-Juego familiar de exploración. Cada partida permite probar combinaciones de recursos y comentar el diseño. Las elecciones dependen de las reglas y de la curiosidad del momento. No permiten inferir aptitudes ni recomendar carreras por sí solas.
+# La última señal
+Abrir index.html. Pruebas con node routes.cjs. GitHub Pages publica la raíz de main.
 
-Abrir index.html o servir el directorio con un servidor estático. Pruebas con node routes.cjs. GitHub Pages desde main, carpeta raíz.
+## Configuración
+Ejecutar 01.sql y 02.sql en orden una sola vez en un proyecto Supabase dedicado. Habilitar el acceso anónimo. En app.js usar solo la URL y la clave publicable. Los usuarios del juego no tienen lectura de las tablas. La sesión se crea en memoria al enviar y se reutiliza mientras esté vigente. La ruta se guarda localmente. La partida se asocia a la invitación. El ID de sesión no identifica a la persona.
 
-## Envío opcional
-Sin configuración funciona localmente. Se guarda la ruta en el navegador hasta terminar o borrar. El comentario queda en memoria. Cualquiera con acceso al perfil del navegador podría ver la ruta.
+## Invitación
+Ejecutar en el editor privado y copiar el enlace una sola vez. No publicar los resultados.
 
-En un proyecto Supabase dedicado, desactivar altas abiertas, crear una cuenta de prueba y ejecutar 01.sql una vez. En el editor SQL, asignar rol solo al UUID de esa cuenta con la consulta siguiente tras sustituir el marcador.
+    with k as materialized (select replace(gen_random_uuid()::text,'-','') as token),
+    ins as (insert into public.invitaciones(huella) select sha256(convert_to(token,'UTF8')) from k returning id,vence)
+    select id,vence,'https://marco-cisternas.github.io/brujula/?v=4#i='||token as enlace from ins,k;
 
-    update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"brujula":"piloto"}'::jsonb where id = 'UUID_DE_PRUEBA';
-
-En app.js completar url sin barra final y key con la clave PUBLICABLE. Nunca publicar claves secretas o credenciales. Probar que el usuario piloto puede insertar, que otros usuarios no pueden insertar y que ningún cliente puede leer filas. Consultar y eliminar partidas desde Table Editor. Ruta en orden de visita, índices desde cero según places en game.js. Borrar las entregas al terminar la revisión familiar.
+Quien tenga el enlace puede enviar hasta 30 partidas por hora durante 90 días. Para revocarlo, poner activa en false en invitaciones. La modalidad prueba revierte la escritura. En expediciones, ruta usa índices desde cero en orden Bosque, Taller, Caleta, Observatorio y Archivo. Revisar y retirar registros y cuentas anónimas cuando dejen de ser necesarios. La eliminación del usuario elimina sus partidas.
