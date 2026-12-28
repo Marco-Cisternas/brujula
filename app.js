@@ -76,8 +76,11 @@ async function send(){
  status.textContent='Enviando…'
  try{
   if(!session||Date.now()>session.expires_at*1000-30000){
-   const auth=await post('/auth/v1/signup',{data:{}})
-   if(!auth.ok){status.textContent=auth.status===429?'Espera unos minutos antes de reenviar.':'No se pudo conectar. Intenta de nuevo.';return}
+   const hash=bytes=>crypto.subtle.digest('SHA-256',bytes)
+   const proof=await hash(await hash(new TextEncoder().encode(invite)))
+   const acceso=Array.from(new Uint8Array(proof),b=>b.toString(16).padStart(2,'0')).join('')
+   const auth=await post('/auth/v1/signup',{data:{acceso}})
+   if(!auth.ok){status.textContent=auth.status===429?'Espera unos minutos antes de reenviar.':'No se pudo iniciar la sesión. Comprueba el enlace de invitación.';return}
    session=await auth.json()
    if(!session.access_token||!session.user?.is_anonymous){session=null;throw Error()}
   }
