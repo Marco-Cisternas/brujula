@@ -1,5 +1,5 @@
 // Solo valores públicos. Sin configuración, todo el juego funciona sin red.
-const url='', key=''
+const url='https://ppauwqzqogzvauetpdac.supabase.co', key='sb_publishable_xDjcc5HXrqO4qTOLEXUfjw_d6UmvdGa'
 const panel=document.querySelector('#panel'), slot='brujula:beta1'
 let path=[],selected=null,ending=null,note='',saved=true
 try{const p=JSON.parse(localStorage.getItem(slot));if(valid(p))path=p}catch{saved=false}
@@ -25,7 +25,7 @@ function button(label,fn,style='primary',detail=''){
 function reset(){path=[];selected=null;ending=null;note='';try{localStorage.removeItem(slot)}catch{}home()}
 document.querySelector('#clear').onclick=()=>{if(confirm('¿Borrar la ruta de este navegador y empezar de nuevo?'))reset()}
 function home(){
- screen('MISIÓN 01　 /　 5 MIN APROX.','<h1>La última<br>señal</h1><p>Se acerca la niebla y el faro se apagó. Tienes tres viajes para ayudar a cinco barcos a volver al puerto.</p><p>Visita tres islas y combina sus recursos. Puedes probar otra ruta cuantas veces quieras.</p><p>La ruta se guarda en este navegador si está disponible. Al final puedes elegir si compartes tus jugadas y comentarios con tu papá para probar el juego y conversar sobre tus intereses.</p>')
+ screen('MISIÓN 01　 /　 5 MIN APROX.','<h1>La última<br>señal</h1><p>Se acerca la niebla y el faro se apagó. Tienes tres viajes para ayudar a cinco barcos a volver al puerto.</p><p>Visita tres islas y combina sus recursos. Puedes probar otra ruta cuantas veces quieras.</p><p>La ruta se guarda en este navegador si está disponible. Al final podrás compartir tu ruta y tu opinión con tu papá para mejorar el juego y conversar sobre tus intereses. Es opcional.</p>')
  button(path.length?'Continuar partida →':'Zarpar →',turn)
 }
 function choose(i){selected=i;turn()}
@@ -58,7 +58,7 @@ function finish(){
  button('Terminar sin compartir',()=>{reset();screen('FIN DE LA PRUEBA','<h2>¡Gracias por jugar!</h2><p>No se envió nada. Puedes cerrar esta pestaña.</p>');button('Volver al inicio',home)},'choice')
 }
 function review(){
- screen('ENVÍO OPCIONAL','<h2>Tu bitácora</h2><p>'+route()+' · '+ending[2]+'</p><blockquote></blockquote><p>Tu papá podrá ver esta ruta, la maniobra y tu comentario en Supabase. Usa tu cuenta de prueba para enviar. El correo se usa para iniciar sesión.</p><form><label>Correo<input required type="email" autocomplete="username"></label><label>Contraseña<input required type="password" autocomplete="current-password"></label><button class="primary">Compartir con mi papá</button><output></output></form>')
+ screen('ENVÍO OPCIONAL','<h2>Tu bitácora</h2><p>'+route()+' · '+ending[2]+'</p><blockquote></blockquote><p>Tu papá podrá ver esta ruta, la maniobra y tu comentario en Supabase. Pídele a tu papá que inicie sesión para enviar. El correo se usa para iniciar sesión.</p><form><label>Correo<input required type="email" autocomplete="username"></label><label>Contraseña<input required type="password" autocomplete="current-password"></label><button class="primary">Compartir con mi papá</button><output></output></form>')
  panel.querySelector('blockquote').textContent=note||'Sin comentario'
  const back=button('Volver sin enviar',finish,'choice')
  const form=panel.querySelector('form')
