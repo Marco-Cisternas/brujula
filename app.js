@@ -58,7 +58,7 @@ function finish(){
  button('Terminar sin compartir',()=>{reset();screen('FIN DE LA PRUEBA','<h2>¡Gracias por jugar!</h2><p>No se envió nada. Puedes cerrar esta pestaña.</p>');button('Volver al inicio',home)},'choice')
 }
 function review(){
- screen('ENVÍO OPCIONAL','<h2>Tu bitácora</h2><p>'+route()+' · '+ending[2]+'</p><blockquote></blockquote><p>Tu papá podrá ver esta ruta, la maniobra y tu comentario en Supabase. Pídele a tu papá que inicie sesión para enviar. El correo se usa para iniciar sesión.</p><form><label>Correo<input required type="email" autocomplete="username"></label><label>Contraseña<input required type="password" autocomplete="current-password"></label><button class="primary">Compartir con mi papá</button><output></output></form>')
+ screen('ENVÍO OPCIONAL','<h2>Tu bitácora</h2><p>'+route()+' · '+ending[2]+'</p><blockquote></blockquote><p>Tu papá podrá ver esta ruta, la maniobra y tu comentario en Supabase. Si quieres compartirla, pídele a tu papá que ingrese aquí con la cuenta de prueba de Brújula.</p><form><label>Correo<input required type="email" autocomplete="username"></label><label>Contraseña<input required type="password" autocomplete="off"></label><button class="primary">Compartir con mi papá</button><output></output></form>')
  panel.querySelector('blockquote').textContent=note||'Sin comentario'
  const back=button('Volver sin enviar',finish,'choice')
  const form=panel.querySelector('form')
@@ -71,8 +71,8 @@ function review(){
  const headers={'Content-Type':'application/json',apikey:key}
  const auth=await fetch(url+'/auth/v1/token?grant_type=password',{method:'POST',headers,body:JSON.stringify({email:email.value,password:password.value}),signal:AbortSignal.timeout(12000)})
  password.value=''
- if(!auth.ok)throw Error()
- const {access_token}=await auth.json()
+ if(!auth.ok){status.textContent='No pudimos iniciar sesión. Usa la cuenta de prueba de Brújula.';return}
+ const {access_token}=await auth.json();status.textContent='Enviando bitácora…'
  const res=await fetch(url+'/rest/v1/expediciones',{method:'POST',headers:{...headers,Authorization:'Bearer '+access_token},body:JSON.stringify({ruta:path,maniobra:ending[2],comentario:note}),signal:AbortSignal.timeout(12000)})
  if(!res.ok)throw Error()
  reset();screen('BITÁCORA ENVIADA','<h2>¡Gracias por probar el juego!</h2>');button('Volver a jugar',home)
