@@ -30,21 +30,21 @@ function trails(){
 }
 function map(){
  const prev=g.log.at(-1)
- return '<div class="board"><img alt="Aurelianum junto al Loira y sus tres accesos" src="loira.jpg">'+trails()+zones.map((z,i)=>{
+ return '<div class="board"><img alt="Aurelianum junto al Loira y sus tres accesos" width="1536" height="1024" src="loira.jpg">'+trails()+zones.map((z,i)=>{
  const a=g.report?prev.defensa[i]:defence(i),b=g.report?prev.fuerzas[i]:threat(i)
  return '<button data-do="zone" data-i="'+i+'" style="left:'+spot[i][0]+'%;top:'+spot[i][1]+'%" class="pin '+(i===focusZone&&!g.report?'active':'')+'">'+z+(g.horse===i?' ♞':'')+'<span><b class="mint">'+a+'</b>　<b class="red">'+b+'</b></span></button>'
  }).join('')+'<div class="pin city" style="left:49%;top:56%">Aurelianum<span>▥ '+g.wall+'　✧ '+g.pacts+'/4</span></div><div class="pin camp" style="left:80%;top:83%">Campamento</div></div><div class="legend"><b class="mint">Defensa</b>　/　<b class="red">Fuerza enemiga</b>　·　El empate favorece al defensor</div>'
 }
 function preview(){
  const i=focusZone,free=8-g.units.reduce((a,b)=>a+b,0)
- return '<div class="box"><div class="flex"><h3>Despliegue</h3><span class="gold">Reserva　'+free+'/8</span></div><div class="tabs">'+zones.map((z,j)=>'<button data-do="zone" data-i="'+j+'" class="'+(i===j?'active':'')+'">'+z+' · '+g.units[j]+'</button>').join('')+'</div><p>'+['Protege la cosecha de grano.','Protege a los leñadores y a los emisarios.','Protege el traslado de los arietes.'][i]+' Retira compañías con − para moverlas a otro frente.</p><div class="controls"><button data-do="minus" aria-label="Retirar compañía" '+(!g.units[i]?'disabled':'')+'>−</button><b>'+g.units[i]+'</b><button data-do="plus" aria-label="Añadir compañía" '+(!free?'disabled':'')+'>+</button><button data-do="horse" '+(g.horses<=Number(g.orders.includes(4))?'disabled':'')+'>'+(g.horse===i?'Retirar caballería':'♞ Caballería +2 · −1 caballo')+'</button></div></div>'
+ return '<div class="box"><div class="flex"><h3>Despliegue</h3><span class="gold">Reserva　'+free+'/8</span></div><div class="tabs">'+zones.map((z,j)=>'<button data-do="zone" data-i="'+j+'" class="'+(i===j?'active':'')+'">'+z+' · '+g.units[j]+'</button>').join('')+'</div><p>'+['Protege la cosecha de grano.','Protege la madera y a los emisarios del consejo.','Protege el traslado de los arietes.'][i]+' Retira compañías con − para moverlas a otro frente.</p><div class="controls"><button data-do="minus" aria-label="Retirar compañía" '+(!g.units[i]?'disabled':'')+'>−</button><b>'+g.units[i]+'</b><button data-do="plus" aria-label="Añadir compañía" '+(!free?'disabled':'')+'>+</button><button data-do="horse" '+(freeHorse(g)<=Number(g.orders.includes(4))?'disabled':'')+'>'+(g.horse===i?'Retirar caballería':'♞ Caballería +2 · −1 caballo')+'</button></div></div>'
 }
 function orders(){
  const d=g.days[g.day],ev=events[d.event],ready=g.orders.length===2&&g.units.reduce((a,b)=>a+b,0)===8
- return '<div class="box day"><small>Día '+(g.day+1)+' de 6　 /　−'+cost(g)+' grano al cierre</small><h3>'+ev[0]+'</h3><p>'+ev[1]+'</p></div><div class="box"><div class="flex"><h3>Órdenes</h3><b class="gold">'+g.orders.length+' / 2</b></div><p>Muralla a cero o cuatro sellos antes de que llegue Aecio. Cada frente perdido cuesta moral. Explorar es irreversible.</p><div class="orders">'+d.order.map(i=>{
+ return '<div class="box day"><small>Día '+(g.day+1)+' de 6　 /　−'+cost(g)+' grano al cierre</small><h3>'+ev[0]+'</h3><p>'+ev[1]+'</p></div><div class="box"><div class="flex"><h3>Órdenes</h3><b class="gold">'+g.orders.length+' / 2</b></div><p>Muralla a cero o cuatro sellos antes de que llegue Aecio. Explorar es irreversible. Cada sello exige otra oferta.</p><div class="orders">'+d.order.map(i=>{
  const chosen=g.orders.includes(i),why=locked(g,i)
- return '<button data-do="order" data-i="'+i+'" aria-pressed="'+chosen+'" class="'+(chosen?'chosen':'')+'" '+(why?'disabled':'')+'><i>'+(chosen?'✓':['⚘','⚒','⚔','✧','◎','⚑'][i])+'</i><div>'+actions[i][0]+'<span>'+actions[i][1]+'</span>'+(why&&!chosen&&g.orders.length!==2?'<span>'+why+'</span>':'')+'</div></button>'
- }).join('')+'</div><div class="why">'+(g.orders.includes(3)&&g.food-3<cost(g)&&!g.orders.includes(0)?'Faltará grano si no acopias.':ready?'Revisa el mapa antes de confirmar.':g.orders.length<2?'Selecciona dos órdenes.':'Asigna las ocho compañías.')+'</div><button data-do="turn" class="primary wide" '+(ready?'':'disabled')+'>Cerrar día '+(g.day+1)+'　→</button></div>'
+ return '<button data-do="order" data-i="'+i+'" aria-pressed="'+chosen+'" class="'+(chosen?'chosen':'')+'" '+(why?'disabled':'')+'><i>'+(chosen?'✓':['⚘','⚒','⚔','✧','◎','⚑'][i])+'</i><div>'+actions[i][0]+'<span>'+details(g,i)+'</span>'+(why&&!chosen&&g.orders.length!==2?'<span>'+why+'</span>':'')+'</div></button>'
+ }).join('')+'</div><div class="why">'+(g.orders.includes(3)&&g.food-treaty(g).food<cost(g)&&!g.orders.includes(0)?'Faltará grano si no acopias.':ready?'Revisa el mapa antes de confirmar.':g.orders.length<2?'Selecciona dos órdenes.':'Asigna las ocho compañías.')+'</div><button data-do="turn" class="primary wide" '+(ready?'':'disabled')+'>Cerrar día '+(g.day+1)+'　→</button></div>'
 }
 function report(){
  const p=g.log.at(-1),won=['Pacto de Aurelianum','Brecha en la muralla'].includes(g.end)

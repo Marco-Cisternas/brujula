@@ -37,3 +37,14 @@ textarea{width:100%;cursor:text;resize:vertical;margin-top:6px}output{color:var(
 @media(prefers-reduced-motion:reduce){.trails path{animation:none}}
 @media(max-width:920px){.after aside{grid-row:1}.layout.after{grid-template-columns:1fr}}
 @media(min-width:921px) and (max-height:840px){header{height:49px}.stats{padding:6px 13px}.box{padding:11px}.orders button{padding:6px 8px}.orders{gap:5px}.tabs{margin:5px 0}.controls{margin-top:6px}.left,aside{gap:8px}.layout{grid-template-columns:minmax(0,1.65fr) minmax(390px,1fr)}}
+.board img{height:auto;aspect-ratio:3/2}
+@media(min-width:921px) and (max-height:840px){
+ body{max-width:min(100%,calc(100vh * 1.46 + 54px))}
+ .layout{grid-template-columns:minmax(0,1.58fr) minmax(410px,1fr)}
+ .stats{padding:5px 15px;margin-bottom:8px}.stat strong{font-size:20px}.stat span{font-size:12px}
+ .box{padding:9px 12px}.box h3{font-size:20px;margin:0}.box p{font-size:13px;margin:3px 0}
+ .orders{gap:4px;margin:6px 0}.orders button{padding:4px 7px;line-height:1.3;font-size:14px}.orders span{font-size:12px}
+ .why{margin:3px 0;font-size:12px}.primary.wide{padding:9px}.controls button{padding:6px 12px}
+ .left,aside{align-content:start}.tabs button{padding:5px}.tabs{margin:4px 0}
+ .legend{font-size:12px}.controls{margin-top:4px}
+}
